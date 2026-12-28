@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALEXO GAME STORE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:15px;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:
+ linear-gradient(#030817aa,#030817ed),
+ url("alexo-bg.png") center/cover fixed;
+}
+.app{max-width:520px;margin:auto}
+header{
+ padding:18px;
+ text-align:center;
+ border:1px solid #00e5ff;
+ border-radius:16px;
+ background:#07152be8;
+ box-shadow:0 0 18px #00e5ff55;
+}
+header h1{color:#ffd400;font-size:23px}
+header p{color:#00e5ff;font-size:12px}
+h2{font-size:17px;margin-top:25px}
+.games{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.game{
+ background:#08172beF;
+ border:2px solid #00e5ff;
+ border-radius:14px;
+ padding:20px 8px;
+ text-align:center;
+ color:white;
+ cursor:pointer;
+ box-shadow:0 0 12px #00e5ff44;
+}
+.game .emoji{font-size:38px}
+.game b{display:block;margin:10px 0}
+.open{
+ background:#ffd400;
+ color:#07101d;
+ padding:7px 20px;
+ border-radius:20px;
+ font-weight:bold;
+ display:inline-block;
+}
+.panel{
+ margin-top:18px;
+ padding:15px;
+ background:#08172bf2;
+ border:1px solid #00e5ff;
+ border-radius:15px;
+}
+.package{
+ display:flex;
+ justify-content:space-between;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #00e5ff;
+ border-radius:10px;
+ cursor:pointer;
+}
+.package.selected{
+ border:2px solid #ffd400;
+ background:#ffd40022;
+}
+.price{color:#ffd400;font-weight:bold}
+button{font-family:inherit}
+.hidden{display:none}
+input{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #00e5ff;
+ background:#07101d;
+ color:white;
+ margin:8px 0;
+}
+.action{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:10px;
+ background:#ffd400;
+ color:#07101d;
+ font-weight:bold;
+ margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<h1>👑 ALEXO GAME STORE</h1>
+<p>PLAY WITHOUT LIMITS</p>
+<p>SECURE • FAST DELIVERY • TRUSTED</p>
+</header>
+
+<section id="home">
+<h2>🎮 SELECT YOUR GAME</h2>
+<div class="games">
+
+<button class="game" onclick="openGame('pubg')">
+<div class="emoji">🎯</div>
+<b>PUBG MOBILE</b>
+<span class="open">OPEN</span>
+</button>
+
+<button class="game" onclick="openGame('codm')">
+<div class="emoji">🎖️</div>
+<b>CALL OF DUTY</b>
+<span class="open">OPEN</span>
+</button>
+
+<button class="game" onclick="openGame('freefire')">
+<div class="emoji">🔥</div>
+<b>FREE FIRE</b>
+<span class="open">OPEN</span>
+</button>
+
+<button class="game" onclick="openGame('tiktok')">
+<div class="emoji">🎵</div>
+<b>TIKTOK COINS</b>
+<span class="open">OPEN</span>
+</button>
+
+</div>
+</section>
+
+<section id="store" class="hidden">
+<button class="action" onclick="goBack()">← BACK TO GAMES</button>
+<h2 id="gameTitle"></h2>
+<div id="categories"></div>
+<div id="packages"></div>
+<div id="order" class="panel hidden">
+<h3>PLAYER ID</h3>
+<input id="playerId" placeholder="Enter Player ID">
+<button class="action" onclick="continueOrder()">CONTINUE</button>
+</div>
+</section>
+
+</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const games={
+pubg:{
+name:"PUBG MOBILE",
+categories:{
+UC:[
+["60 UC",200],["120 UC",380],
+["180 UC",550],["325 UC",930],
+["385 UC",1100],["660 UC",1800],
+["720 UC",2000],["780 UC",2150],
+["985 UC",2750],["1800 UC",4450],
+["2125 UC",5400],["3850 UC",9000]
+],
+Prime:[
+["Prime (1M)",200],
+["Prime (3M)",650],
+["Prime Plus (1M)",1800],
+["Prime (12M)",2250],
+["Prime Plus (6M)",10800],
+["Prime Plus (12M)",21500]
+],
+Mythic:[
+["Mythic Emblem Pack",770]
+]
+}
+},
+codm:{
+name:"CALL OF DUTY MOBILE",
+categories:{CP:[
+["420 CP",1000],["880 CP",2000],
+["2400 CP",5000],["5000 CP",10000],
+["10800 CP",20000]
+]}
+},
+freefire:{
+name:"FREE FIRE",
+categories:{Diamonds:[
+["110 Diamonds",250],["231 Diamonds",500],
+["583 Diamonds",1000],["1188 Diamonds",2000],
+["2420 Diamonds",3900]
+]}
+},
+tiktok:{
+name:"TIKTOK COINS",
+categories:{Coins:[
+["100 Coins",300],["200 Coins",500],
+["250 Coins",620],["300 Coins",750],
+["500 Coins",1200],["800 Coins",1800],
+["1000 Coins",2250],["1500 Coins",3400],
+["2000 Coins",4500],["2500 Coins",5700],
+["3000 Coins",6900],["4000 Coins",8950]
+]}
+}
+};
+
+let currentGame=null;
+let selected=null;
+let category=null;
+
+function openGame(id){
+currentGame=games[id];
+selected=null;
+document.getElementById("home").classList.add("hidden");
+document.getElementById("store").classList.remove("hidden");
+document.getElementById("gameTitle").textContent=currentGame.name;
+
+let cats=Object.keys(currentGame.categories);
+document.getElementById("categories").innerHTML=
+cats.map(c=>`<button class="action" onclick="showPackages('${c}')">${c}</button>`).join("");
+
+if(cats.length===1)showPackages(cats[0]);
+else{
+document.getElementById("packages").innerHTML="";
+document.getElementById("order").classList.add("hidden");
+}
+}
+
+function showPackages(c){
+category=c;
+selected=null;
+document.getElementById("order").classList.add("hidden");
+document.getElementById("packages").innerHTML=
+currentGame.categories[c].map((p,i)=>`
+<div class="package" onclick="selectPackage(${i})">
+<b>${p[0]}</b>
+<span class="price">${p[1].toLocaleString()} ETB</span>
+</div>`).join("");
+}
+
+function selectPackage(i){
+selected=currentGame.categories[category][i];
+document.querySelectorAll(".package").forEach((p,n)=>{
+p.classList.toggle("selected",n===i);
+});
+document.getElementById("order").classList.remove("hidden");
+}
+
+function continueOrder(){
+let id=document.getElementById("playerId").value.trim();
+if(!selected)return alert("Select a package");
+if(id.length<3)return alert("Enter your Player ID");
+
+alert(
+"Selected: "+selected[0]+
+"\nPrice: "+selected[1]+" ETB"+
+"\nPlayer ID: "+id+
+"\nNext: Payment"
+);
+}
+
+function goBack(){
+document.getElementById("store").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
